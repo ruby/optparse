@@ -427,8 +427,8 @@ See {Argument Converters}[./argument_converters.rdoc].
 
 A description parameter is any string parameter
 that is not recognized as an
-{option name}[#label-Option+Names] or a
-{terminator}[#label-Terminators];
+{option name}[#label-Option+Names] or the
+<tt>--</tt> terminator;
 in other words, it does not begin with a hyphen.
 
 You may give any number of description parameters;
