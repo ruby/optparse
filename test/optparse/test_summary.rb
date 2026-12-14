@@ -2,6 +2,65 @@
 require_relative 'test_optparse'
 
 class TestOptionParserSummaryTest < TestOptionParser
+  def test_wrap_description_at_requested_column
+    opts = OptionParser.new("Header", 12, "  ")
+    opts.on("-d", "--demo", "one two three four five six seven")
+    opts.separator "A separator that deliberately exceeds the wrap width"
+    original = opts.help
+    opts.summary_columns = 23
+    assert_equal(["  -d, --demo   one two", "               three", "               four", "               five six", "               seven"],
+                 opts.summarize.take(5).map(&:chomp))
+    assert_include(opts.help, "A separator that deliberately exceeds the wrap width")
+    opts.summary_columns = nil
+    assert_equal(original, opts.help)
+  end
+
+  def test_summary_columns_keeps_user_layout_and_long_words
+    opts = OptionParser.new("Header", 7, " ")
+    opts.on("-x", "left  aligned text", "a verylongword here", "last line")
+    opts.summary_columns = 15
+    assert_equal([" -x      left  aligned text", "         a", "         verylongword", "         here", "         last", "         line"],
+                 opts.summarize.map(&:chomp))
+    opts.summary_columns = 2
+    assert_include(opts.help, "a verylongword here")
+    assert_raise(ArgumentError) {opts.summary_columns = 0}
+  end
+
+  def test_summary_columns_preserves_non_ascii_and_escaped_text
+    opts = OptionParser.new("Header", 7, " ")
+    opts.on("-x", "猫猫 e\u0301 abc de", "\e[31mred text with spaces\e[0m", "one two three")
+    opts.summary_columns = 15
+    assert_equal([" -x      猫猫 e\u0301 abc de", "         \e[31mred text with spaces\e[0m",
+                  "         one", "         two", "         three"], opts.summarize.map(&:chomp))
+  end
+
+  def test_summary_columns_auto
+    require "stringio"
+    opts = OptionParser.new("Header", 7, " ")
+    opts.on("-x", "one two three four")
+    opts.summary_columns = :auto
+    original_stdout = $stdout
+    output = StringIO.new
+    $stdout = output
+    def output.winsize; [24, 16]; end
+    assert_include(opts.help, "one two three four")
+    def output.tty?; true; end
+    assert_equal([" -x      one two", "         three", "         four"], opts.summarize.map(&:chomp))
+  ensure
+    $stdout = original_stdout
+  end
+
+  def test_summary_columns_for_custom_summarizer
+    opts = OptionParser.new
+    custom = Object.new
+    def custom.summarize(sdone, ldone, width, max, indent)
+      yield "custom option"
+    end
+    opts.top.list << custom
+    opts.summary_columns = 12
+    assert_include(opts.summarize, "custom option\n")
+  end
+
   def test_short_clash
     r = nil
     o = OptionParser.new do |opts|
