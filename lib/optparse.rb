@@ -610,7 +610,7 @@ class OptionParser
     #            +max+ columns.
     # +indent+:: Prefix string indents all summarized lines.
     #
-    def summarize(sdone = {}, ldone = {}, width = 1, max = width - 1, indent = "")
+    def summarize(sdone = {}, ldone = {}, width = 1, max = width - 1, indent = "", columns = nil)
       sopts, lopts = [], [], nil
       @short.each {|s| sdone.fetch(s) {sopts << s}; sdone[s] = true} if @short
       @long.each {|s| ldone.fetch(s) {lopts << s}; ldone[s] = true} if @long
@@ -618,6 +618,10 @@ class OptionParser
 
       left = [sopts.join(', ')]
       right = desc.dup
+      if columns && indent.ascii_only? && /\A[ -~]*\z/.match?(indent) &&
+          (sopts + lopts).all?(&:ascii_only?) && (!arg || arg.ascii_only?)
+        right = wrap_descriptions(right, columns - indent.length - width - 1)
+      end
 
       while s = lopts.shift
         l = left[-1].length + s.length
@@ -645,6 +649,24 @@ class OptionParser
       end
 
       self
+    end
+
+    private def wrap_descriptions(lines, available)
+      return lines unless available > 0
+      lines.flat_map do |line|
+        # Keep preformatted text and text without a known display width intact.
+        next line if line.length <= available || !line.ascii_only? || !/\A[!-~]+(?: [!-~]+)*\z/.match?(line)
+        words = line.split(" ")
+        wrapped = [words.shift]
+        words.each do |word|
+          if wrapped.last.length + 1 + word.length <= available
+            wrapped.last << " " << word
+          else
+            wrapped << word
+          end
+        end
+        wrapped
+      end
     end
 
     def add_banner(to)  # :nodoc:
@@ -958,11 +980,17 @@ class OptionParser
     # method which is called on every option.
     #
     def summarize(*args, &block)
+      summarize_with_columns(nil, *args, &block)
+    end
+
+    def summarize_with_columns(columns, *args, &block) # :nodoc:
       sum = []
       list.reverse_each do |opt|
         if opt.respond_to?(:summarize) # perhaps OptionParser::Switch
           s = []
-          opt.summarize(*args) {|l| s << l}
+          # Custom summary objects keep their existing calling convention.
+          switch_args = columns && opt.method(:summarize).owner == Switch ? args + [columns] : args
+          opt.summarize(*switch_args) {|l| s << l}
           sum.concat(s.reverse)
         elsif !opt or opt.empty?
           sum << ""
@@ -1183,6 +1211,7 @@ XXX
     @stack = [DefaultList, List.new, List.new]
     @program_name = nil
     @banner = banner
+    @summary_columns = nil
     @summary_width = width
     @summary_indent = indent
     @default_argv = ARGV
@@ -1262,6 +1291,21 @@ XXX
 
   # Width for option list portion of summary. Must be Numeric.
   attr_accessor :summary_width
+
+  # Total number of terminal columns for wrapping switch descriptions.
+  # Set to a positive integer, or to +:auto+ to use the terminal width
+  # when standard output is a terminal. The default is +nil+.
+  # Each description starts in the usual description column. Words are
+  # kept whole. Preformatted lines and separators retain their layout.
+  # Wrapping applies to printable ASCII. Text with other display widths
+  # retains its original layout.
+  attr_reader :summary_columns
+  def summary_columns=(columns)
+    unless columns.nil? || columns == :auto || (Integer === columns && columns > 0)
+      raise ArgumentError, "summary_columns must be a positive integer, :auto, or nil"
+    end
+    @summary_columns = columns
+  end
 
   # Indentation for summary. Must be String (or have + String method).
   attr_accessor :summary_indent
@@ -1409,8 +1453,25 @@ XXX
   def summarize(to = [], width = @summary_width, max = width - 1, indent = @summary_indent, &blk)
     nl = "\n"
     blk ||= proc {|l| to << (l.index(nl, -1) ? l : l + nl)}
-    visit(:summarize, {}, {}, width, max, indent, &blk)
+    columns = @summary_columns
+    columns = terminal_columns if columns == :auto
+    if columns
+      visit(:summarize_with_columns, columns, {}, {}, width, max, indent, &blk)
+    else
+      visit(:summarize, {}, {}, width, max, indent, &blk)
+    end
     to
+  end
+
+  private def terminal_columns
+    return unless $stdout.respond_to?(:tty?) && $stdout.tty?
+    require "io/console"
+    if $stdout.respond_to?(:winsize)
+      columns = $stdout.winsize[1]
+      columns if Integer === columns && columns > 0
+    end
+  rescue LoadError, IOError, SystemCallError
+    nil
   end
 
   #
