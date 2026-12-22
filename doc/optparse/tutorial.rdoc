@@ -1,6 +1,6 @@
-== Tutorial
+= Tutorial
 
-=== Why +OptionParser+?
+== Why +OptionParser+?
 
 When a Ruby program executes, it captures its command-line arguments
 and options into variable ARGV.
@@ -29,7 +29,7 @@ With +OptionParser+, you can define options so that for each option:
 
 The class also has method #help, which displays automatically-generated help text.
 
-=== Contents
+== Contents
 
 - {To Begin With}[#label-To+Begin+With]
 - {Defining Options}[#label-Defining+Options]
@@ -64,7 +64,7 @@ The class also has method #help, which displays automatically-generated help tex
   - {Method permute!}[#label-Method+permute-21]
   - {Method permute}[#label-Method+permute]
 
-=== To Begin With
+== To Begin With
 
 To use +OptionParser+:
 
@@ -113,7 +113,7 @@ Executions:
   $ ruby basic.rb -a
   basic.rb:16:in '<main>': invalid option: -a (OptionParser::InvalidOption)
 
-=== Defining Options
+== Defining Options
 
 A common way to define an option in +OptionParser+
 is with instance method OptionParser#on.
@@ -133,14 +133,14 @@ These may include:
 - A proc or method to be called when the parser encounters the option.
 - String descriptions for the option.
 
-=== Option Names
+== Option Names
 
 You can give an option one or more names of two types:
 
 - Short (1-character) name, beginning with one hyphen (<tt>-</tt>).
 - Long (multi-character) name, beginning with two hyphens (<tt>--</tt>).
 
-==== Short Option Names
+=== Short Option Names
 
 A short option name consists of a hyphen and a single character.
 
@@ -170,7 +170,7 @@ Multiple short names can "share" a hyphen:
   ["-1 or -%", true]
   ["-1 or -%", true]
 
-==== Long Option Names
+=== Long Option Names
 
 A long option name consists of two hyphens and a one or more characters
 (usually two or more characters).
@@ -210,7 +210,7 @@ Executions:
   $ ruby long_with_negation.rb --no-binary
   [false, FalseClass]
 
-==== Mixing Option Names
+=== Mixing Option Names
 
 Many developers like to mix short and long option names,
 so that a short name is in effect an abbreviation of a long name.
@@ -248,7 +248,7 @@ Executions:
   $ ruby mixed_names.rb --zzz BAT
   ["--zzz", "BAT"]
 
-==== Option Name Abbreviations
+=== Option Name Abbreviations
 
 By default, abbreviated option names on the command-line are allowed.
 An abbreviated name is valid if it is unique among abbreviated option names.
@@ -289,15 +289,15 @@ Executions:
   $ ruby no_abbreviation.rb --dry-run
   ["--dry-run", true]
 
-=== Option Arguments
+== Option Arguments
 
 An option may take no argument, a required argument, or an optional argument.
 
-==== Option with No Argument
+=== Option with No Argument
 
 All the examples above define options with no argument.
 
-==== Option with Required Argument
+=== Option with Required Argument
 
 Specify a required argument for an option by adding a dummy word
 to its name definition.
@@ -325,7 +325,7 @@ Omitting a required argument raises an error:
   $ ruby required_argument.rb -x
   required_argument.rb:9:in '<main>': missing argument: -x (OptionParser::MissingArgument)
 
-==== Option with Optional Argument
+=== Option with Optional Argument
 
 Specify an optional argument for an option by adding a dummy word
 enclosed in square brackets to its name definition.
@@ -351,7 +351,7 @@ Executions:
 
 Omitting an optional argument does not raise an error.
 
-==== Argument Abbreviations
+=== Argument Abbreviations
 
 Specify an argument list as an Array or a Hash.
 
@@ -374,20 +374,20 @@ Executions:
   ["--yyy", "XYZ"]
   ["--yyy", "FOO"]
 
-=== Argument Values
+== Argument Values
 
 Permissible argument values may be restricted
 either by specifying explicit values
 or by providing a pattern that the given value must match.
 
-==== Explicit Argument Values
+=== Explicit Argument Values
 
 You can specify argument values in either of two ways:
 
 - Specify values an array of strings.
 - Specify values a hash.
 
-===== Explicit Values in Array
+==== Explicit Values in Array
 
 You can specify explicit argument values in an array of strings.
 The argument value must be one of those strings, or an unambiguous abbreviation.
@@ -416,7 +416,7 @@ Executions:
   explicit_array_values.rb:9:in '<main>': invalid argument: -x baz (OptionParser::InvalidArgument)
 
 
-===== Explicit Values in Hash
+==== Explicit Values in Hash
 
 You can specify explicit argument values in a hash with string keys.
 The value passed must be one of those keys, or an unambiguous abbreviation;
@@ -453,7 +453,7 @@ Executions:
   $ ruby explicit_hash_values.rb -y bam
   ["-y", nil]
 
-==== Argument Value Patterns
+=== Argument Value Patterns
 
 You can restrict permissible argument values
 by specifying a Regexp that the given argument must match.
@@ -474,7 +474,7 @@ Executions:
   $ ruby matched_values.rb --xxx bar
   matched_values.rb:6:in '<main>': invalid argument: --xxx bar (OptionParser::InvalidArgument)
 
-=== Keyword Argument +into+
+== Keyword Argument +into+
 
 In parsing options, you can add keyword option +into+ with a hash-like argument;
 each parsed option will be added as a name/value pair.
@@ -485,7 +485,7 @@ This is useful for:
 - Checking for missing options.
 - Providing default values for options.
 
-==== Collecting Options
+=== Collecting Options
 
 Use keyword argument +into+ to collect options.
 
@@ -510,7 +510,7 @@ Executions:
 Note in the last execution that the argument value for option <tt>--yyy</tt>
 was overwritten.
 
-==== Checking for Missing Options
+=== Checking for Missing Options
 
 Use the collected options to check for missing options.
 
@@ -526,7 +526,7 @@ Executions:
   $ ruby missing_options.rb --yyy FOO
   missing_options.rb:11:in '<main>': Missing required options: [:xxx, :zzz] (RuntimeError)
 
-==== Default Values for Options
+=== Default Values for Options
 
 Initialize the +into+ argument to define default values for options.
 
@@ -542,7 +542,7 @@ Executions:
   $ ruby default_values.rb --yyy FOO
   {:yyy=>"FOO", :zzz=>"BBB"}
 
-=== Argument Converters
+== Argument Converters
 
 An option can specify that its argument is to be converted
 from the default +String+ to an instance of another class.
@@ -567,7 +567,7 @@ You can also define custom converters.
 See {Argument Converters}[./argument_converters.rdoc]
 for both built-in and custom converters.
 
-=== Help
+== Help
 
 +OptionParser+ makes automatically generated help text available.
 
@@ -635,7 +635,7 @@ Execution:
                          ridiculus mus. Donec quam felis, ultricies
                          nec, pellentesque eu, pretium quis, sem.
 
-=== Top List and Base List
+== Top List and Base List
 
 An +OptionParser+ object maintains a stack of OptionParser::List objects,
 each of which has a collection of zero or more options.
@@ -649,7 +649,7 @@ The stack includes:
 When +OptionParser+ builds its help text, the options in the top list
 precede those in the base list.
 
-=== Methods for Defining Options
+== Methods for Defining Options
 
 Option-defining methods allow you to create an option, and also append/prepend it
 to the top list or append it to the base list.
@@ -689,7 +689,7 @@ here's the core method for defining an option:
     others return either the created option object
     or the parser object +self+.
 
-=== Parsing
+== Parsing
 
 +OptionParser+ has six instance methods for parsing.
 
@@ -722,7 +722,7 @@ Each of these methods:
   (see {Keyword Argument into}[#label-Keyword+Argument+into]).
 - Returns +argv+, possibly with some elements removed.
 
-==== \Method +parse!+
+=== \Method +parse!+
 
 \Method +parse!+:
 
@@ -779,7 +779,7 @@ Processing ended by non-option found when +POSIXLY_CORRECT+ is defined:
   ["--xxx", true]
   Returned: ["input_file.txt", "output_file.txt", "-yyy", "FOO"] (Array)
 
-==== \Method +parse+
+=== \Method +parse+
 
 \Method +parse+:
 
@@ -833,25 +833,25 @@ Processing ended by non-option found when +POSIXLY_CORRECT+ is defined:
   ["--xxx", true]
   Returned: ["input_file.txt", "output_file.txt", "-yyy", "FOO"] (Array)
 
-==== \Method +order!+
+=== \Method +order!+
 
 Calling method OptionParser#order! gives exactly the same result as
 calling method OptionParser#parse! with environment variable
 +POSIXLY_CORRECT+ defined.
 
-==== \Method +order+
+=== \Method +order+
 
 Calling method OptionParser#order gives exactly the same result as
 calling method OptionParser#parse with environment variable
 +POSIXLY_CORRECT+ defined.
 
-==== \Method +permute!+
+=== \Method +permute!+
 
 Calling method OptionParser#permute! gives exactly the same result as
 calling method OptionParser#parse! with environment variable
 +POSIXLY_CORRECT+ _not_ defined.
 
-==== \Method +permute+
+=== \Method +permute+
 
 Calling method OptionParser#permute gives exactly the same result as
 calling method OptionParser#parse with environment variable
