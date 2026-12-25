@@ -18,4 +18,10 @@ class TestOptionParserZshCompletion < Test::Unit::TestCase
     assert_match(/\"--bar\[\]\"/, compsys)
     assert_match(/\"--for\[\]\"/, compsys)
   end
+
+  def test_compsys_escapes_shell_expansion
+    @opt.define("--cmd", "run `cmd` or $(cmd) with $HOME") {}
+    compsys = @opt.compsys("", "zshcompsys")
+    assert_include(compsys, '"--cmd[run \\`cmd\\` or \\$(cmd) with \\$HOME]"')
+  end
 end

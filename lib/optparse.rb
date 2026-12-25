@@ -1049,7 +1049,9 @@ XXX
     to << "#compdef #{name}\n"
     to << COMPSYS_HEADER
     visit(:compsys, {}, {}) {|o, d|
-      to << %Q[  "#{o}[#{d.gsub(/[\\\"\[\]]/, '\\\\\&')}]" \\\n]
+      o = o.gsub(/[\\\"$`]/, '\\\\\&')
+      d = d.gsub(/[\\\"$`\[\]]/, '\\\\\&')
+      to << %Q[  "#{o}[#{d}]" \\\n]
     }
     to << "  '*:file:_files' && return 0\n"
   end
