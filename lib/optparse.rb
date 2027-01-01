@@ -1591,8 +1591,14 @@ XXX
 
     default_pattern, conv = search(:atype, default_style.pattern) unless default_pattern
     if Range === values and klass
-      unless (!values.begin or klass === values.begin) and
-            (!values.end or klass === values.end)
+      # these classes are patterns, so check the class they convert to
+      type = {
+        DecimalInteger => Integer,
+        OctalInteger => Integer,
+        DecimalNumeric => Numeric,
+      }.fetch(klass, klass)
+      unless (!values.begin or type === values.begin) and
+            (!values.end or type === values.end)
         raise ArgumentError, "range does not match class"
       end
     end

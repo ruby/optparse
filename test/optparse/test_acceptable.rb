@@ -202,4 +202,20 @@ class TestOptionParserAcceptable < TestOptionParser
     assert_equal(%w"", no_error {@opt.parse!(%w"--array a")})
     assert_equal(%w"a", @array)
   end
+
+  def test_range_with_pattern_classes
+    [
+      OptionParser::DecimalInteger,
+      OptionParser::OctalInteger,
+      OptionParser::DecimalNumeric,
+    ].each_with_index do |type, i|
+      value = nil
+      @opt.def_option("--range#{i} VAL", type, 1..7) {|x| value = x}
+      @opt.parse!(["--range#{i}", "5"])
+      assert_equal(5, value)
+      assert_raise(OptionParser::InvalidArgument) do
+        @opt.parse!(["--range#{i}", "10"])
+      end
+    end
+  end
 end
