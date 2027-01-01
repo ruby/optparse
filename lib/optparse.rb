@@ -2014,9 +2014,15 @@ XXX
     visit(:each_option) do |opt|
       next unless Switch === opt
       opts = (long ? opt.long : []) + (short ? opt.short : [])
+      negated = []
+      opts = opts.flat_map do |sw|
+        next sw unless /\A--\[no-\]/ =~ sw
+        negated << "--no-#{$'}"
+        ["--#{$'}", negated.last]
+      end
       opts = Completion.candidate(word, true, pat, &opts.method(:each)).map(&:first) if pat
       if /\A=/ =~ opt.arg
-        opts.map! {|sw| sw + "="}
+        opts.map! {|sw| negated.include?(sw) ? sw : sw + "="}
         if arg and CompletingHash === opt.pattern
           if opts = opt.pattern.candidate(arg, false, argpat)
             opts.map!(&:last)

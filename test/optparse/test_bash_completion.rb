@@ -43,4 +43,13 @@ class TestOptionParserBashCompletion < Test::Unit::TestCase
     @opt.define("-Z") {}
     assert_equal(%w[-z], @opt.candidate("-z"))
   end
+
+  def test_negatable
+    @opt.define("--[no-]verbose") {}
+    @opt.define("--[no-]color=WHEN") {}
+    assert_equal(%w[--verbose], @opt.candidate("--verb"))
+    assert_equal(%w[--no-verbose --no-color], @opt.candidate("--no-"))
+    assert_equal(%w[--color=], @opt.candidate("--col"))
+    assert_not_include(@opt.candidate("--"), "--[no-]verbose")
+  end
 end
