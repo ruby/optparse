@@ -46,4 +46,12 @@ class TestOptionParserGetopts < Test::Unit::TestCase
     assert_equal("FOO", o[:foo])
     assert_equal("ZOT", o[:bar])
   end
+
+  def test_bracketed_default_value
+    assert_raise(OptionParser::MissingArgument) do
+      @opt.getopts(%w[--host], "", "host:[::1]")
+    end
+    assert_equal("[::1]", @opt.getopts(%w[], "", "host:[::1]")["host"])
+    assert_equal("x", @opt.getopts(%w[--host x], "", "host:[::1]")["host"])
+  end
 end
