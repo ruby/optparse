@@ -587,12 +587,13 @@ class OptionParser
     #
     private def conv_arg(arg, val = []) # :nodoc:
       v, = *val
+      given = !val.empty?
       if conv
         val = conv.call(*val)
       else
         val = proc {|v| v}.call(*val)
       end
-      if @values
+      if @values and (arg or given) # nothing to check for an omitted argument
         @values.include?(val) or raise InvalidArgument, v
       end
       return arg, block, val
