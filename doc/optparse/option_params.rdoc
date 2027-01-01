@@ -278,9 +278,9 @@ Executions:
   $ ruby argument_keywords.rb --help
   Usage: argument_keywords [options]
       -x, --xxx                        Required argument
-  $ ruby argument_styles.rb --xxx
-  argument_styles.rb:6:in '<main>': missing argument: --xxx (OptionParser::MissingArgument)
-  $ ruby argument_styles.rb --xxx FOO
+  $ ruby argument_keywords.rb --xxx
+  argument_keywords.rb:6:in '<main>': missing argument: --xxx (OptionParser::MissingArgument)
+  $ ruby argument_keywords.rb --xxx FOO
   ["--xxx", "FOO"]
 
 == Argument Strings
