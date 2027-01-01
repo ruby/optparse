@@ -73,4 +73,15 @@ class TestOptionParserOptArg < TestOptionParser
     assert_equal(%w"", no_error {@opt.parse!(%w"--lambda")})
     assert_equal(nil, @flag)
   end
+
+  def test_omitted_with_values
+    @opt.def_option("--list=[N]", Integer, [1, 2]) {|x| @flag = x}
+    @opt.def_option("--span=[N]", Integer, 1..2) {|x| @flag = x}
+    %w"--list --span".each do |opt|
+      @flag = :unset
+      assert_equal(%w"", no_error {@opt.parse!([opt])})
+      assert_nil(@flag)
+      assert_raise(OptionParser::InvalidArgument) {@opt.parse!(["#{opt}=3"])}
+    end
+  end
 end
