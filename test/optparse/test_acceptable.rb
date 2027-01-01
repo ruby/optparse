@@ -202,4 +202,12 @@ class TestOptionParserAcceptable < TestOptionParser
     assert_equal(%w"", no_error {@opt.parse!(%w"--array a")})
     assert_equal(%w"a", @array)
   end
+
+  def test_numeric_invalid
+    %w"08 -08 .5 1/0".each do |arg|
+      assert_raise(OptionParser::InvalidArgument, arg) do
+        @opt.parse!(["--numeric", arg])
+      end
+    end
+  end
 end
