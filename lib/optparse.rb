@@ -1922,7 +1922,8 @@ XXX
       opt, val = arg.split(':', 2)
       if val
         setter[opt, (val unless val.empty?)]
-        define("--#{opt}=#{result[opt] || "VAL"}", *[desc].compact)
+        # a default value starting with "[" must not make the argument optional
+        define("--#{opt}=#{result[opt] || "VAL"}", :REQUIRED, *[desc].compact)
       else
         setter[opt, false]
         define("--#{opt}", *[desc].compact)
