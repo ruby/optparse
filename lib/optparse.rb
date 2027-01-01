@@ -2133,13 +2133,17 @@ XXX
   #
   real = "[-+]?(?:#{octal}|#{float})"
   accept(Numeric, /\A(#{real})(?:\/(#{real}))?\z/io) {|s, d, f, n,|
-    if n
-      Rational(d, n)
-    elsif f
-      Float(s)
-    else
-      Integer(s)
-    end
+    begin
+      if n
+        Rational(d, n)
+      elsif f
+        Float(s)
+      else
+        Integer(s)
+      end
+    rescue ArgumentError, ZeroDivisionError
+      raise OptionParser::InvalidArgument, s
+    end if s
   }
 
   #
